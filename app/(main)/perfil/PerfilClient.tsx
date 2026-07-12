@@ -5,6 +5,7 @@ import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
 import { Tag } from 'primereact/tag';
 import { Toast } from 'primereact/toast';
+import { confirmAction } from '../_components/confirm';
 import { updateProfile } from '@/lib/actions/profile';
 import type { Profile } from '@/types/database';
 
@@ -14,7 +15,7 @@ export default function PerfilClient({ profile }: { profile: Profile }) {
     const [fullName, setFullName] = useState(profile.full_name ?? '');
     const [saving, setSaving] = useState(false);
 
-    const save = async () => {
+    const doSave = async () => {
         setSaving(true);
         const res = await updateProfile({ full_name: fullName });
         setSaving(false);
@@ -25,6 +26,8 @@ export default function PerfilClient({ profile }: { profile: Profile }) {
         toast.current?.show({ severity: 'success', summary: 'Perfil actualizado', life: 3000 });
         router.refresh();
     };
+
+    const save = () => confirmAction({ message: '¿Guardar los cambios de tu perfil?', acceptLabel: 'Sí, guardar', accept: doSave });
 
     return (
         <div className="card" style={{ maxWidth: '40rem' }}>

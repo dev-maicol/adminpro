@@ -1,6 +1,5 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import React, { useContext, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Password } from 'primereact/password';
@@ -84,10 +83,7 @@ const LoginPage = () => {
                             <Button label="Iniciar sesión" className="w-full p-3 text-xl" onClick={onSignIn} loading={loading} />
 
                             <div className="text-center mt-5">
-                                <span className="text-600">¿No tienes cuenta? </span>
-                                <Link href="/auth/register" className="font-medium no-underline" style={{ color: 'var(--primary-color)' }}>
-                                    Regístrate
-                                </Link>
+                                <span className="text-600 text-sm">¿No tienes cuenta? Solicita acceso a un administrador.</span>
                             </div>
                         </div>
                     </div>

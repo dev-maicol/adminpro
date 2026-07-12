@@ -16,12 +16,19 @@ export async function getSessionProfile(): Promise<{ userId: string; profile: Pr
     return { userId: user.id, profile: profile as Profile };
 }
 
-// Exige sesión; redirige a login si no hay. Devuelve el perfil.
-// Un usuario desactivado es enviado a "acceso denegado".
-export async function requireUser(): Promise<{ userId: string; profile: Profile }> {
+// Exige sesión activa (login si no hay, acceso denegado si está desactivado),
+// PERO no fuerza el cambio de contraseña. Úsalo en la propia pantalla de cambio.
+export async function requireUserAllowPasswordChange(): Promise<{ userId: string; profile: Profile }> {
     const session = await getSessionProfile();
     if (!session) redirect('/auth/login');
     if (!session.profile.is_active) redirect('/auth/access');
+    return session;
+}
+
+// Exige sesión; además fuerza el cambio de contraseña en el primer ingreso.
+export async function requireUser(): Promise<{ userId: string; profile: Profile }> {
+    const session = await requireUserAllowPasswordChange();
+    if (session.profile.must_change_password) redirect('/auth/cambiar-password');
     return session;
 }
 

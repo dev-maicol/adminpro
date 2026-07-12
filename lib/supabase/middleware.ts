@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 // Rutas públicas (no requieren sesión).
-const PUBLIC_PATHS = ['/auth/login', '/auth/register', '/auth/error', '/auth/access'];
+const PUBLIC_PATHS = ['/auth/login', '/auth/error', '/auth/access'];
 
 function isPublic(pathname: string) {
     return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/'));
@@ -38,8 +38,8 @@ export async function updateSession(request: NextRequest) {
         return NextResponse.redirect(url);
     }
 
-    // Con sesión intentando entrar a login/register -> al dashboard.
-    if (user && (pathname === '/auth/login' || pathname === '/auth/register')) {
+    // Con sesión intentando entrar a login -> al dashboard.
+    if (user && pathname === '/auth/login') {
         const url = request.nextUrl.clone();
         url.pathname = '/';
         return NextResponse.redirect(url);

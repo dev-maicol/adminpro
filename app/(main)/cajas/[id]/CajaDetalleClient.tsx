@@ -9,8 +9,8 @@ import { InputNumber } from 'primereact/inputnumber';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Calendar } from 'primereact/calendar';
 import { Toast } from 'primereact/toast';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import { formatMoney, formatDate, toISODate } from '@/lib/format';
+import { confirmAction } from '../../_components/confirm';
 import { createIngreso, deleteIngreso } from '@/lib/actions/cajas';
 
 interface CajaInfo {
@@ -60,9 +60,7 @@ export default function CajaDetalleClient({
         setDialogVisible(true);
     };
 
-    const save = async () => {
-        setSubmitted(true);
-        if (monto == null || monto < 0) return;
+    const doSave = async () => {
         setSaving(true);
         const res = await createIngreso({ caja_id: caja.id, fecha: toISODate(fecha), monto, descripcion: descripcion || null });
         setSaving(false);
@@ -75,14 +73,17 @@ export default function CajaDetalleClient({
         router.refresh();
     };
 
+    const save = () => {
+        setSubmitted(true);
+        if (monto == null || monto < 0) return;
+        confirmAction({ message: '¿Registrar este ingreso?', acceptLabel: 'Sí, registrar', accept: doSave });
+    };
+
     const confirmDelete = (row: IngresoRow) => {
-        confirmDialog({
+        confirmAction({
             message: `¿Eliminar el ingreso de ${formatMoney(row.monto)}?`,
-            header: 'Confirmar',
-            icon: 'pi pi-exclamation-triangle',
             acceptLabel: 'Sí, eliminar',
-            rejectLabel: 'Cancelar',
-            acceptClassName: 'p-button-danger',
+            danger: true,
             accept: async () => {
                 const res = await deleteIngreso(row.id, caja.id);
                 if (!res.ok) {
@@ -98,7 +99,6 @@ export default function CajaDetalleClient({
     return (
         <div>
             <Toast ref={toast} />
-            <ConfirmDialog />
 
             <div className="flex align-items-center gap-2 mb-3">
                 <Button icon="pi pi-arrow-left" text rounded onClick={() => router.push('/cajas')} tooltip="Volver a cajas" />

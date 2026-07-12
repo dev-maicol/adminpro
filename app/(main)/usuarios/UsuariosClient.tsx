@@ -6,14 +6,15 @@ import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
-import { Password } from 'primereact/password';
 import { Dropdown } from 'primereact/dropdown';
 import { Tag } from 'primereact/tag';
 import { InputSwitch } from 'primereact/inputswitch';
+import { Message } from 'primereact/message';
 import { Toast } from 'primereact/toast';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import { formatDate } from '@/lib/format';
+import { confirmAction } from '../_components/confirm';
 import { createUsuario, setUsuarioRole, setUsuarioActivo, deleteUsuario } from '@/lib/actions/usuarios';
+import { DEFAULT_PASSWORD } from '@/lib/constants';
 import type { Profile, Role } from '@/types/database';
 
 const roleOptions = [
@@ -21,7 +22,7 @@ const roleOptions = [
     { label: 'Administrador', value: 'admin' }
 ];
 
-const emptyForm = { email: '', password: '', full_name: '', role: 'user' as Role };
+const emptyForm = { email: '', full_name: '', role: 'user' as Role };
 
 export default function UsuariosClient({ usuarios, currentUserId }: { usuarios: Profile[]; currentUserId: string }) {
     const router = useRouter();
@@ -47,37 +48,49 @@ export default function UsuariosClient({ usuarios, currentUserId }: { usuarios: 
         setDialogVisible(true);
     };
 
-    const save = async () => {
-        setSubmitted(true);
-        if (!form.email.trim() || form.password.length < 6) return;
+    const doSave = async () => {
         setSaving(true);
         const res = await createUsuario(form);
         setSaving(false);
         if (notify(res, 'Usuario creado')) setDialogVisible(false);
     };
 
-    const onChangeRole = async (u: Profile, role: Role) => {
-        const res = await setUsuarioRole(u.id, role);
-        notify(res, 'Rol actualizado');
+    const save = () => {
+        setSubmitted(true);
+        if (!form.email.trim()) return;
+        confirmAction({
+            message: `Se creará el usuario con la contraseña por defecto "${DEFAULT_PASSWORD}". El usuario deberá cambiarla al ingresar. ¿Continuar?`,
+            acceptLabel: 'Sí, crear',
+            accept: doSave
+        });
     };
 
-    const onToggleActive = async (u: Profile, is_active: boolean) => {
-        const res = await setUsuarioActivo(u.id, is_active);
-        notify(res, is_active ? 'Usuario activado' : 'Usuario desactivado');
+    const onChangeRole = (u: Profile, role: Role) => {
+        if (role === u.role) return;
+        confirmAction({
+            message: `¿Cambiar el rol de ${u.email} a "${role === 'admin' ? 'Administrador' : 'Usuario'}"?`,
+            acceptLabel: 'Sí, cambiar',
+            accept: async () => notify(await setUsuarioRole(u.id, role), 'Rol actualizado'),
+            reject: () => router.refresh()
+        });
+    };
+
+    const onToggleActive = (u: Profile, is_active: boolean) => {
+        confirmAction({
+            message: is_active ? `¿Activar la cuenta de ${u.email}?` : `¿Desactivar la cuenta de ${u.email}? No podrá ingresar.`,
+            acceptLabel: is_active ? 'Sí, activar' : 'Sí, desactivar',
+            danger: !is_active,
+            accept: async () => notify(await setUsuarioActivo(u.id, is_active), is_active ? 'Usuario activado' : 'Usuario desactivado'),
+            reject: () => router.refresh()
+        });
     };
 
     const confirmDelete = (u: Profile) => {
-        confirmDialog({
+        confirmAction({
             message: `¿Eliminar al usuario ${u.email}? Se borrarán también sus cajas y gastos.`,
-            header: 'Confirmar',
-            icon: 'pi pi-exclamation-triangle',
             acceptLabel: 'Sí, eliminar',
-            rejectLabel: 'Cancelar',
-            acceptClassName: 'p-button-danger',
-            accept: async () => {
-                const res = await deleteUsuario(u.id);
-                notify(res, 'Usuario eliminado');
-            }
+            danger: true,
+            accept: async () => notify(await deleteUsuario(u.id), 'Usuario eliminado')
         });
     };
 
@@ -91,7 +104,6 @@ export default function UsuariosClient({ usuarios, currentUserId }: { usuarios: 
     return (
         <div className="card">
             <Toast ref={toast} />
-            <ConfirmDialog />
 
             <DataTable value={usuarios} header={header} dataKey="id" paginator rows={10} emptyMessage="No hay usuarios." responsiveLayout="scroll">
                 <Column field="email" header="Correo" sortable />
@@ -106,10 +118,8 @@ export default function UsuariosClient({ usuarios, currentUserId }: { usuarios: 
                         )
                     }
                 />
-                <Column
-                    header="Activo"
-                    body={(u: Profile) => (u.id === currentUserId ? <Tag value="Activo" severity="success" /> : <InputSwitch checked={u.is_active} onChange={(e) => onToggleActive(u, e.value)} />)}
-                />
+                <Column header="Contraseña" body={(u: Profile) => (u.must_change_password ? <Tag value="Cambio pendiente" severity="warning" /> : <Tag value="OK" severity="success" />)} />
+                <Column header="Activo" body={(u: Profile) => (u.id === currentUserId ? <Tag value="Activo" severity="success" /> : <InputSwitch checked={u.is_active} onChange={(e) => onToggleActive(u, e.value)} />)} />
                 <Column header="Registro" body={(u: Profile) => formatDate(u.created_at)} sortable sortField="created_at" />
                 <Column
                     header="Acciones"
@@ -119,6 +129,7 @@ export default function UsuariosClient({ usuarios, currentUserId }: { usuarios: 
             </DataTable>
 
             <Dialog visible={dialogVisible} style={{ width: '32rem' }} header="Nuevo usuario" modal onHide={() => setDialogVisible(false)}>
+                <Message severity="info" className="w-full mb-3" text={`Se asignará la contraseña por defecto "${DEFAULT_PASSWORD}". El usuario deberá cambiarla en su primer ingreso.`} />
                 <div className="field">
                     <label className="font-medium">Correo</label>
                     <InputText value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={submitted && !form.email.trim() ? 'p-invalid w-full' : 'w-full'} autoFocus />
@@ -127,11 +138,6 @@ export default function UsuariosClient({ usuarios, currentUserId }: { usuarios: 
                 <div className="field mt-3">
                     <label className="font-medium">Nombre completo</label>
                     <InputText value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} className="w-full" />
-                </div>
-                <div className="field mt-3">
-                    <label className="font-medium">Contraseña</label>
-                    <Password value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} toggleMask feedback={false} inputClassName="w-full" className={submitted && form.password.length < 6 ? 'p-invalid w-full' : 'w-full'} />
-                    {submitted && form.password.length < 6 && <small className="p-error">Mínimo 6 caracteres.</small>}
                 </div>
                 <div className="field mt-3">
                     <label className="font-medium">Rol</label>

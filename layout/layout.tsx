@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEventListener, useMountEffect, useUnmountEffect } from 'primereact/hooks';
 import React, { useContext, useEffect, useRef } from 'react';
 import { classNames } from 'primereact/utils';
+import { ConfirmDialog } from 'primereact/confirmdialog';
 import AppFooter from './AppFooter';
 import AppSidebar from './AppSidebar';
 import AppTopbar from './AppTopbar';
@@ -134,6 +135,7 @@ const Layout = ({ children }: ChildContainerProps) => {
                 </div>
                 <div className="layout-mask"></div>
             </div>
+            <ConfirmDialog />
         </React.Fragment>
     );
 };

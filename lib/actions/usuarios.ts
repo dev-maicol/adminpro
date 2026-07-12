@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireAdmin } from '@/lib/auth';
+import { DEFAULT_PASSWORD } from '@/lib/constants';
 import type { ActionResult } from './cajas';
 import type { Profile, Role } from '@/types/database';
 
@@ -16,7 +17,6 @@ export async function listUsuarios(): Promise<Profile[]> {
 
 const createSchema = z.object({
     email: z.string().trim().email('Correo inválido'),
-    password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
     full_name: z.string().trim().max(120).optional().default(''),
     role: z.enum(['user', 'admin']).default('user')
 });
@@ -25,20 +25,20 @@ export async function createUsuario(input: unknown): Promise<ActionResult> {
     await requireAdmin();
     const parsed = createSchema.safeParse(input);
     if (!parsed.success) return { ok: false, error: parsed.error.errors[0].message };
-    const { email, password, full_name, role } = parsed.data;
+    const { email, full_name, role } = parsed.data;
 
     const admin = createAdminClient();
     const { data, error } = await admin.auth.admin.createUser({
         email,
-        password,
+        password: DEFAULT_PASSWORD,
         email_confirm: true,
         user_metadata: { full_name }
     });
     if (error) return { ok: false, error: error.message };
 
-    // El trigger creó el profile; ajustamos el rol si es admin.
-    if (role === 'admin' && data.user) {
-        const { error: e2 } = await admin.from('profiles').update({ role }).eq('id', data.user.id);
+    // El trigger creó el profile; fijamos rol y la bandera de cambio de contraseña.
+    if (data.user) {
+        const { error: e2 } = await admin.from('profiles').update({ role, must_change_password: true }).eq('id', data.user.id);
         if (e2) return { ok: false, error: e2.message };
     }
 

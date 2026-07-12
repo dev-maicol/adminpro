@@ -10,7 +10,7 @@ import { InputTextarea } from 'primereact/inputtextarea';
 import { InputSwitch } from 'primereact/inputswitch';
 import { Tag } from 'primereact/tag';
 import { Toast } from 'primereact/toast';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
+import { confirmAction } from '../_components/confirm';
 import { createTipoGasto, updateTipoGasto, deleteTipoGasto } from '@/lib/actions/tipos';
 import type { TipoGasto } from '@/types/database';
 
@@ -39,9 +39,7 @@ export default function TiposClient({ rows }: { rows: TipoGasto[] }) {
         setDialogVisible(true);
     };
 
-    const save = async () => {
-        setSubmitted(true);
-        if (!form.nombre.trim()) return;
+    const doSave = async () => {
         setSaving(true);
         const payload = { nombre: form.nombre, descripcion: form.descripcion || null, is_active: form.is_active };
         const res = editing ? await updateTipoGasto(editing.id, payload) : await createTipoGasto(payload);
@@ -55,14 +53,21 @@ export default function TiposClient({ rows }: { rows: TipoGasto[] }) {
         router.refresh();
     };
 
+    const save = () => {
+        setSubmitted(true);
+        if (!form.nombre.trim()) return;
+        confirmAction({
+            message: editing ? '¿Guardar los cambios de este tipo de gasto?' : '¿Crear este tipo de gasto?',
+            acceptLabel: 'Sí, guardar',
+            accept: doSave
+        });
+    };
+
     const confirmDelete = (row: TipoGasto) => {
-        confirmDialog({
+        confirmAction({
             message: `¿Eliminar el tipo de gasto "${row.nombre}"?`,
-            header: 'Confirmar',
-            icon: 'pi pi-exclamation-triangle',
             acceptLabel: 'Sí, eliminar',
-            rejectLabel: 'Cancelar',
-            acceptClassName: 'p-button-danger',
+            danger: true,
             accept: async () => {
                 const res = await deleteTipoGasto(row.id);
                 if (!res.ok) {
@@ -85,7 +90,6 @@ export default function TiposClient({ rows }: { rows: TipoGasto[] }) {
     return (
         <div className="card">
             <Toast ref={toast} />
-            <ConfirmDialog />
             <p className="text-600 mt-0">Catálogo global compartido por todos los usuarios.</p>
 
             <DataTable value={rows} header={header} dataKey="id" paginator rows={10} emptyMessage="No hay tipos de gasto." responsiveLayout="scroll">

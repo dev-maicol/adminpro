@@ -11,8 +11,8 @@ import { InputNumber } from 'primereact/inputnumber';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Calendar } from 'primereact/calendar';
 import { Toast } from 'primereact/toast';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import { formatMoney, formatDate, toISODate } from '@/lib/format';
+import { confirmAction } from '../_components/confirm';
 import { createGasto, updateGasto, deleteGasto } from '@/lib/actions/gastos';
 
 export interface Option {
@@ -102,9 +102,7 @@ export default function GastosClient({ rows, cajaOptions, tipoOptions }: { rows:
         setDialogVisible(true);
     };
 
-    const save = async () => {
-        setSubmitted(true);
-        if (!form.caja_id || !form.tipo_gasto_id || form.monto == null || form.monto < 0) return;
+    const doSave = async () => {
         setSaving(true);
         const payload = {
             caja_id: form.caja_id,
@@ -125,14 +123,21 @@ export default function GastosClient({ rows, cajaOptions, tipoOptions }: { rows:
         router.refresh();
     };
 
+    const save = () => {
+        setSubmitted(true);
+        if (!form.caja_id || !form.tipo_gasto_id || form.monto == null || form.monto < 0) return;
+        confirmAction({
+            message: editing ? '¿Guardar los cambios de este gasto?' : '¿Registrar este gasto?',
+            acceptLabel: 'Sí, guardar',
+            accept: doSave
+        });
+    };
+
     const confirmDelete = (row: GastoRow) => {
-        confirmDialog({
+        confirmAction({
             message: `¿Eliminar el gasto de ${formatMoney(row.monto)} (${row.tipo})?`,
-            header: 'Confirmar',
-            icon: 'pi pi-exclamation-triangle',
             acceptLabel: 'Sí, eliminar',
-            rejectLabel: 'Cancelar',
-            acceptClassName: 'p-button-danger',
+            danger: true,
             accept: async () => {
                 const res = await deleteGasto(row.id);
                 if (!res.ok) {
@@ -175,7 +180,6 @@ export default function GastosClient({ rows, cajaOptions, tipoOptions }: { rows:
     return (
         <div className="card">
             <Toast ref={toast} />
-            <ConfirmDialog />
 
             <DataTable value={filtered} header={header} footer={footer} dataKey="id" paginator rows={10} rowsPerPageOptions={[10, 25, 50]} emptyMessage="No hay gastos que coincidan." responsiveLayout="scroll">
                 <Column header="Fecha" body={(r: GastoRow) => formatDate(r.fecha)} sortable sortField="fecha" />

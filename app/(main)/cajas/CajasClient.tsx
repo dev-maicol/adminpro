@@ -8,8 +8,8 @@ import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Toast } from 'primereact/toast';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import { formatMoney } from '@/lib/format';
+import { confirmAction } from '../_components/confirm';
 import { createCaja, updateCaja, deleteCaja } from '@/lib/actions/cajas';
 
 export interface CajaRow {
@@ -46,9 +46,7 @@ export default function CajasClient({ rows }: { rows: CajaRow[] }) {
         setDialogVisible(true);
     };
 
-    const save = async () => {
-        setSubmitted(true);
-        if (!form.nombre.trim()) return;
+    const doSave = async () => {
         setSaving(true);
         const payload = { nombre: form.nombre, descripcion: form.descripcion || null };
         const res = editing ? await updateCaja(editing.id, payload) : await createCaja(payload);
@@ -62,14 +60,21 @@ export default function CajasClient({ rows }: { rows: CajaRow[] }) {
         router.refresh();
     };
 
+    const save = () => {
+        setSubmitted(true);
+        if (!form.nombre.trim()) return;
+        confirmAction({
+            message: editing ? '¿Guardar los cambios de esta caja?' : '¿Crear esta caja?',
+            acceptLabel: 'Sí, guardar',
+            accept: doSave
+        });
+    };
+
     const confirmDelete = (row: CajaRow) => {
-        confirmDialog({
+        confirmAction({
             message: `¿Eliminar la caja "${row.nombre}"?`,
-            header: 'Confirmar',
-            icon: 'pi pi-exclamation-triangle',
             acceptLabel: 'Sí, eliminar',
-            rejectLabel: 'Cancelar',
-            acceptClassName: 'p-button-danger',
+            danger: true,
             accept: async () => {
                 const res = await deleteCaja(row.id);
                 if (!res.ok) {
@@ -94,7 +99,6 @@ export default function CajasClient({ rows }: { rows: CajaRow[] }) {
     return (
         <div className="card">
             <Toast ref={toast} />
-            <ConfirmDialog />
 
             <DataTable value={rows} header={header} dataKey="id" paginator rows={10} emptyMessage="Aún no tienes cajas. Crea la primera." responsiveLayout="scroll">
                 <Column field="nombre" header="Nombre" sortable />

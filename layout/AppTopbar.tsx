@@ -9,6 +9,7 @@ import { AppTopbarRef, LayoutConfig } from '@/types';
 import { LayoutContext } from './context/layoutcontext';
 import { useUser } from './context/usercontext';
 import { createClient } from '@/lib/supabase/client';
+import { confirmAction } from '@/app/(main)/_components/confirm';
 
 const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
     const { layoutConfig, setLayoutConfig, layoutState, onMenuToggle, showProfileSidebar } = useContext(LayoutContext);
@@ -35,11 +36,18 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
         });
     };
 
-    const onLogout = async () => {
-        const supabase = createClient();
-        await supabase.auth.signOut();
-        router.push('/auth/login');
-        router.refresh();
+    const onLogout = () => {
+        confirmAction({
+            message: '¿Seguro que quieres cerrar sesión?',
+            header: 'Cerrar sesión',
+            acceptLabel: 'Sí, salir',
+            accept: async () => {
+                const supabase = createClient();
+                await supabase.auth.signOut();
+                router.push('/auth/login');
+                router.refresh();
+            }
+        });
     };
 
     return (

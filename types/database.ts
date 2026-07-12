@@ -8,6 +8,7 @@ export interface Profile {
     full_name: string | null;
     role: Role;
     is_active: boolean;
+    must_change_password: boolean;
     created_at: string;
 }
 
