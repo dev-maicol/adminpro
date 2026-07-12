@@ -49,35 +49,66 @@ export default function ReportesClient({ rows, cajaOptions, tipoOptions, usuario
         setFRango(null);
     };
 
-    const filtrosTexto = () => {
-        const partes: string[] = [];
-        partes.push(`Caja: ${fCaja ? cajaOptions.find((c) => c.value === fCaja)?.label : 'Todas'}`);
-        partes.push(`Tipo: ${fTipo ? tipoOptions.find((t) => t.value === fTipo)?.label : 'Todos'}`);
+    const filtrosValores = () => {
+        const caja = fCaja ? cajaOptions.find((c) => c.value === fCaja)?.label ?? 'Todas' : 'Todas';
+        const tipo = fTipo ? tipoOptions.find((t) => t.value === fTipo)?.label ?? 'Todos' : 'Todos';
         const [desde, hasta] = fRango ?? [null, null];
-        if (desde || hasta) {
-            partes.push(`Fechas: ${desde ? formatDate(toISODate(desde)) : '…'} a ${hasta ? formatDate(toISODate(hasta)) : '…'}`);
-        } else {
-            partes.push('Fechas: Todas');
-        }
-        return partes;
+        const fechas = desde || hasta ? `${desde ? formatDate(toISODate(desde)) : '…'} a ${hasta ? formatDate(toISODate(hasta)) : '…'}` : 'Todas';
+        return { caja, tipo, fechas };
     };
 
     const descargarPDF = () => {
         const doc = new jsPDF();
         const marginX = 14;
+        const pageWidth = doc.internal.pageSize.getWidth();
 
-        doc.setFontSize(16);
-        doc.text('Reporte de gastos', marginX, 18);
+        // Logo "Admin Pro" (billetera vectorial, igual que el ícono de la app) arriba a la izquierda
+        doc.setFillColor(99, 102, 241);
+        doc.roundedRect(marginX, 9, 8, 8, 2, 2, 'F');
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(marginX + 1.5, 11.6, 5, 2.9, 0.6, 0.6, 'F');
+        doc.setFillColor(99, 102, 241);
+        doc.circle(marginX + 5.5, 13, 0.6, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.setTextColor(33, 37, 41);
+        doc.text('Admin Pro', marginX + 10.5, 14.8);
 
-        doc.setFontSize(10);
-        doc.setTextColor(90);
+        // Título centrado
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(15);
+        doc.text('Reporte de gastos', pageWidth / 2, 14.8, { align: 'center' });
+
+        // Metadatos en una tabla compacta de 2 filas con bordes punteados (3 pares por fila)
         const generado = new Date().toLocaleString('es-BO');
-        doc.text(`Usuario: ${usuario}`, marginX, 26);
-        doc.text(`Generado: ${generado}`, marginX, 31);
-        filtrosTexto().forEach((t, i) => doc.text(t, marginX, 38 + i * 5));
-
+        const f = filtrosValores();
+        const labelStyle = { fontStyle: 'bold' as const, fillColor: [245, 246, 250] as [number, number, number], textColor: 60, cellWidth: 20 as const };
+        doc.setLineDashPattern([0.7, 0.5], 0); // bordes punteados para la tabla de metadatos
         autoTable(doc, {
-            startY: 38 + filtrosTexto().length * 5 + 4,
+            startY: 22,
+            theme: 'grid',
+            styles: { fontSize: 8.5, cellPadding: 1.6, lineColor: [180, 184, 195], lineWidth: 0.15, textColor: 70 },
+            columnStyles: {
+                0: labelStyle,
+                1: { cellWidth: 'auto' },
+                2: labelStyle,
+                3: { cellWidth: 'auto' },
+                4: labelStyle,
+                5: { cellWidth: 'auto' }
+            },
+            body: [
+                ['Usuario', usuario, 'Caja', f.caja, 'Tipo', f.tipo],
+                ['Generado', generado, 'Fechas', f.fechas, '', '']
+            ],
+            margin: { left: marginX, right: marginX }
+        });
+        doc.setLineDashPattern([], 0); // restaurar líneas sólidas
+
+        const metaFinalY = (doc as any).lastAutoTable.finalY;
+
+        // Tabla principal de gastos
+        autoTable(doc, {
+            startY: metaFinalY + 4,
             head: [['Fecha', 'Caja', 'Tipo', 'Descripción', 'Monto']],
             body: filtered.map((r) => [formatDate(r.fecha), r.caja, r.tipo, r.descripcion ?? '', formatMoney(r.monto)]),
             foot: [['', '', '', 'Total', formatMoney(total)]],
@@ -85,8 +116,65 @@ export default function ReportesClient({ rows, cajaOptions, tipoOptions, usuario
             headStyles: { fillColor: [99, 102, 241] },
             footStyles: { fillColor: [238, 242, 255], textColor: 20, fontStyle: 'bold' },
             columnStyles: { 4: { halign: 'right' } },
-            margin: { left: marginX, right: marginX }
+            margin: { left: marginX, right: marginX, bottom: 16 }
         });
+
+        // Subtotales por tipo de gasto (con cantidad, % y barra proporcional)
+        const agg = new Map<string, { monto: number; count: number }>();
+        filtered.forEach((r) => {
+            const cur = agg.get(r.tipo) ?? { monto: 0, count: 0 };
+            cur.monto += r.monto;
+            cur.count += 1;
+            agg.set(r.tipo, cur);
+        });
+        const subtotales = Array.from(agg.entries())
+            .map(([tipo, v]) => ({ tipo, monto: v.monto, count: v.count }))
+            .sort((a, b) => b.monto - a.monto);
+        const maxMonto = subtotales.length ? subtotales[0].monto : 0;
+        const pct = (m: number) => (total > 0 ? `${((m / total) * 100).toLocaleString('es-BO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%` : '—');
+
+        autoTable(doc, {
+            startY: (doc as any).lastAutoTable.finalY + 8,
+            head: [[{ content: 'Subtotales por tipo de gasto', colSpan: 5, styles: { halign: 'left' as const } }], ['Tipo', 'Cant.', 'Monto', '%', '']],
+            body: subtotales.map((s) => [s.tipo, String(s.count), formatMoney(s.monto), pct(s.monto), '']),
+            foot: [['Total', String(filtered.length), formatMoney(total), '100%', '']],
+            styles: { fontSize: 9, cellPadding: 2 },
+            headStyles: { fillColor: [99, 102, 241], textColor: 255 },
+            footStyles: { fillColor: [238, 242, 255], textColor: 20, fontStyle: 'bold' },
+            columnStyles: {
+                0: { cellWidth: 'auto' },
+                1: { cellWidth: 18, halign: 'center' },
+                2: { cellWidth: 34, halign: 'right' },
+                3: { cellWidth: 18, halign: 'right' },
+                4: { cellWidth: 55 }
+            },
+            margin: { left: marginX, right: marginX, bottom: 16 },
+            // Dibuja la barra proporcional en la última columna de cada fila de datos.
+            didDrawCell: (data: any) => {
+                if (data.section !== 'body' || data.column.index !== 4) return;
+                const item = subtotales[data.row.index];
+                if (!item || maxMonto <= 0) return;
+                const padding = 2;
+                const barMaxW = data.cell.width - padding * 2;
+                const barW = Math.max(0.6, barMaxW * (item.monto / maxMonto));
+                const barH = 2.6;
+                const x = data.cell.x + padding;
+                const y = data.cell.y + (data.cell.height - barH) / 2;
+                doc.setFillColor(99, 102, 241);
+                doc.roundedRect(x, y, barW, barH, 0.6, 0.6, 'F');
+            }
+        });
+
+        // Numeración de páginas
+        const pageCount = doc.getNumberOfPages();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        for (let i = 1; i <= pageCount; i++) {
+            doc.setPage(i);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.setTextColor(150);
+            doc.text(`Página ${i} de ${pageCount}`, pageWidth - marginX, pageHeight - 8, { align: 'right' });
+        }
 
         doc.save(`reporte-gastos-${toISODate(new Date())}.pdf`);
     };

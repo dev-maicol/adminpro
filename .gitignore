@@ -33,3 +33,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# PDF de ejemplo generado localmente (no versionar)
+reporte-gastos-ejemplo.pdf
