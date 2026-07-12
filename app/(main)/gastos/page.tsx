@@ -1,0 +1,31 @@
+import { createClient } from '@/lib/supabase/server';
+import { requireUser } from '@/lib/auth';
+import GastosClient, { GastoRow, Option } from './GastosClient';
+
+export default async function GastosPage() {
+    await requireUser();
+    const supabase = createClient();
+
+    const [{ data: gastos }, { data: cajas }, { data: tipos }] = await Promise.all([
+        supabase.from('gastos').select('id, caja_id, tipo_gasto_id, fecha, monto, descripcion, comentario, cajas(nombre), tipos_gasto(nombre)').order('fecha', { ascending: false }),
+        supabase.from('cajas').select('id, nombre').order('nombre'),
+        supabase.from('tipos_gasto').select('id, nombre').eq('is_active', true).order('nombre')
+    ]);
+
+    const rows: GastoRow[] = (gastos ?? []).map((g: any) => ({
+        id: g.id,
+        caja_id: g.caja_id,
+        tipo_gasto_id: g.tipo_gasto_id,
+        fecha: g.fecha,
+        monto: Number(g.monto),
+        descripcion: g.descripcion,
+        comentario: g.comentario,
+        caja: g.cajas?.nombre ?? '—',
+        tipo: g.tipos_gasto?.nombre ?? '—'
+    }));
+
+    const cajaOptions: Option[] = (cajas ?? []).map((c) => ({ label: c.nombre, value: c.id }));
+    const tipoOptions: Option[] = (tipos ?? []).map((t) => ({ label: t.nombre, value: t.id }));
+
+    return <GastosClient rows={rows} cajaOptions={cajaOptions} tipoOptions={tipoOptions} />;
+}
