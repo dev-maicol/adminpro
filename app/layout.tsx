@@ -7,8 +7,12 @@ import '../styles/layout/layout.scss';
 import '../styles/demo/Demos.scss';
 
 // URL base para resolver las imágenes sociales de forma absoluta.
-// En Vercel usa VERCEL_URL; puedes fijar NEXT_PUBLIC_SITE_URL para tu dominio.
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
+// Prioridad: NEXT_PUBLIC_SITE_URL (tu dominio) > dominio de producción de Vercel >
+// URL del deployment > localhost.
+const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined) ??
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
 
 export const metadata: Metadata = {
     metadataBase: new URL(siteUrl),
