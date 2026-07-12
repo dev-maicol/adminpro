@@ -66,11 +66,11 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
                 <i className="pi pi-bars" />
             </button>
 
-            <div className="ml-auto flex align-items-center">
+            <div className="ml-auto flex align-items-center" style={{ order: 2 }}>
                 <Menu model={userMenuItems} popup ref={userMenuRef} id="user-menu" />
                 <button
                     type="button"
-                    className="p-link flex align-items-center gap-2 px-3 py-2 border-round hover:surface-100"
+                    className="p-link flex align-items-center gap-2 px-2 sm:px-3 py-2 border-round hover:surface-100"
                     aria-controls="user-menu"
                     aria-haspopup
                     onClick={(e) => userMenuRef.current?.toggle(e)}
@@ -78,7 +78,7 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
                     <span className="flex align-items-center justify-content-center bg-primary border-circle" style={{ width: '2.25rem', height: '2.25rem', flexShrink: 0 }}>
                         <i className="pi pi-user" />
                     </span>
-                    <span className="text-900 font-medium white-space-nowrap overflow-hidden text-overflow-ellipsis" style={{ maxWidth: '40vw' }}>
+                    <span className="text-900 font-medium white-space-nowrap overflow-hidden text-overflow-ellipsis" style={{ maxWidth: 'clamp(2.5rem, 24vw, 16rem)' }}>
                         {displayName}
                     </span>
                     <i className="pi pi-angle-down text-600" />
