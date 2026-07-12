@@ -24,19 +24,14 @@ export const metadata: Metadata = {
         title: 'Admin Pro · Control de Gastos',
         description: 'Controla tus ingresos y gastos: cajas, tipos de gasto, movimientos y reportes.',
         siteName: 'Admin Pro'
-    },
-    icons: {
-        icon: [
-            { url: '/icon.svg', type: 'image/svg+xml' },
-            { url: '/favicon.ico', sizes: 'any' }
-        ]
-        // apple: '/apple-icon.png'  // añade este archivo (180x180) para iOS
     }
+    // Los íconos se detectan automáticamente por convención de archivo:
+    // app/icon.svg (pestaña) y app/favicon.ico (legacy). Para iOS añade app/apple-icon.png (180x180).
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="es" suppressHydrationWarning>
+        <html lang="es" suppressHydrationWarning style={{ fontSize: '14px' }}>
             <head>
                 <link id="theme-css" href={`/themes/lara-light-indigo/theme.css`} rel="stylesheet"></link>
             </head>

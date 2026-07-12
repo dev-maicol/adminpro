@@ -2,15 +2,17 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { PrimeReactContext } from 'primereact/api';
 import { classNames } from 'primereact/utils';
 import React, { forwardRef, useContext, useImperativeHandle, useRef } from 'react';
-import { AppTopbarRef } from '@/types';
+import { AppTopbarRef, LayoutConfig } from '@/types';
 import { LayoutContext } from './context/layoutcontext';
 import { useUser } from './context/usercontext';
 import { createClient } from '@/lib/supabase/client';
 
 const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
-    const { layoutState, onMenuToggle, showProfileSidebar } = useContext(LayoutContext);
+    const { layoutConfig, setLayoutConfig, layoutState, onMenuToggle, showProfileSidebar } = useContext(LayoutContext);
+    const { changeTheme } = useContext(PrimeReactContext);
     const { profile } = useUser();
     const router = useRouter();
     const menubuttonRef = useRef(null);
@@ -22,6 +24,16 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
         topbarmenu: topbarmenuRef.current,
         topbarmenubutton: topbarmenubuttonRef.current
     }));
+
+    const isDark = layoutConfig.colorScheme === 'dark';
+
+    const toggleTheme = () => {
+        const newTheme = isDark ? 'lara-light-indigo' : 'lara-dark-indigo';
+        const newScheme = isDark ? 'light' : 'dark';
+        changeTheme?.(layoutConfig.theme, newTheme, 'theme-css', () => {
+            setLayoutConfig((prev: LayoutConfig) => ({ ...prev, theme: newTheme, colorScheme: newScheme }));
+        });
+    };
 
     const onLogout = async () => {
         const supabase = createClient();
@@ -46,6 +58,10 @@ const AppTopbar = forwardRef<AppTopbarRef>((props, ref) => {
             </button>
 
             <div ref={topbarmenuRef} className={classNames('layout-topbar-menu', { 'layout-topbar-menu-mobile-active': layoutState.profileSidebarVisible })}>
+                <button type="button" className="p-link layout-topbar-button" onClick={toggleTheme} title={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}>
+                    <i className={isDark ? 'pi pi-sun' : 'pi pi-moon'}></i>
+                    <span>{isDark ? 'Tema claro' : 'Tema oscuro'}</span>
+                </button>
                 <Link href="/perfil">
                     <button type="button" className="p-link layout-topbar-button">
                         <i className="pi pi-user"></i>
