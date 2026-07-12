@@ -6,9 +6,12 @@ import 'primeicons/primeicons.css';
 import '../styles/layout/layout.scss';
 import '../styles/demo/Demos.scss';
 
+// URL base para resolver las imágenes sociales de forma absoluta.
+// En Vercel usa VERCEL_URL; puedes fijar NEXT_PUBLIC_SITE_URL para tu dominio.
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
+
 export const metadata: Metadata = {
-    // Descomenta y pon tu dominio de Vercel para que las URLs de Open Graph sean absolutas.
-    // metadataBase: new URL('https://adminpro.vercel.app'),
+    metadataBase: new URL(siteUrl),
     title: {
         default: 'Admin Pro · Control de Gastos',
         template: '%s · Admin Pro'
@@ -24,9 +27,14 @@ export const metadata: Metadata = {
         title: 'Admin Pro · Control de Gastos',
         description: 'Controla tus ingresos y gastos: cajas, tipos de gasto, movimientos y reportes.',
         siteName: 'Admin Pro'
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title: 'Admin Pro · Control de Gastos',
+        description: 'Controla tus ingresos y gastos: cajas, tipos de gasto, movimientos y reportes.'
     }
-    // Los íconos se detectan automáticamente por convención de archivo:
-    // app/icon.svg (pestaña) y app/favicon.ico (legacy). Para iOS añade app/apple-icon.png (180x180).
+    // Los íconos y las imágenes sociales se detectan por convención de archivo:
+    // app/icon.svg, app/favicon.ico, app/opengraph-image.tsx, app/twitter-image.tsx
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
