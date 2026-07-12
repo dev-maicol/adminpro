@@ -10,7 +10,7 @@ export default async function Dashboard() {
 
     const [{ data: saldos }, { data: gastos }] = await Promise.all([
         supabase.from('caja_saldos').select('nombre, total_ingresos, total_gastos, saldo'),
-        supabase.from('gastos').select('fecha, monto, tipos_gasto(nombre)')
+        supabase.from('gastos').select('fecha, monto, tipos_gasto(nombre)').is('deleted_at', null)
     ]);
 
     const cajas = saldos ?? [];

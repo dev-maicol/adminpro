@@ -9,13 +9,13 @@ export default async function CajaDetallePage({ params }: { params: { id: string
     if (!Number.isFinite(id)) notFound();
 
     const supabase = createClient();
-    const { data: caja } = await supabase.from('cajas').select('id, nombre, descripcion').eq('id', id).single();
+    const { data: caja } = await supabase.from('cajas').select('id, nombre, descripcion').eq('id', id).is('deleted_at', null).single();
     if (!caja) notFound();
 
     const [{ data: saldo }, { data: ingresos }, { data: gastos }] = await Promise.all([
         supabase.from('caja_saldos').select('total_ingresos, total_gastos, saldo').eq('caja_id', id).single(),
-        supabase.from('ingresos').select('id, fecha, monto, descripcion').eq('caja_id', id).order('fecha', { ascending: false }),
-        supabase.from('gastos').select('id, fecha, monto, descripcion, tipos_gasto(nombre)').eq('caja_id', id).order('fecha', { ascending: false })
+        supabase.from('ingresos').select('id, fecha, monto, descripcion').eq('caja_id', id).is('deleted_at', null).order('fecha', { ascending: false }),
+        supabase.from('gastos').select('id, fecha, monto, descripcion, tipos_gasto(nombre)').eq('caja_id', id).is('deleted_at', null).order('fecha', { ascending: false })
     ]);
 
     return (

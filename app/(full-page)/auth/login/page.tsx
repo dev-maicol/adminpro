@@ -7,6 +7,7 @@ import { InputText } from 'primereact/inputtext';
 import { Message } from 'primereact/message';
 import { classNames } from 'primereact/utils';
 import { LayoutContext } from '../../../../layout/context/layoutcontext';
+import ThemeToggle from '../../../../layout/ThemeToggle';
 import { createClient } from '@/lib/supabase/client';
 
 const LoginPage = () => {
@@ -35,6 +36,9 @@ const LoginPage = () => {
 
     return (
         <div className={containerClassName}>
+            <div className="fixed" style={{ top: '1.5rem', right: '1.5rem' }}>
+                <ThemeToggle />
+            </div>
             <div className="flex flex-column align-items-center justify-content-center">
                 <div
                     style={{
@@ -55,15 +59,7 @@ const LoginPage = () => {
                             <label htmlFor="email" className="block text-900 text-xl font-medium mb-2">
                                 Correo
                             </label>
-                            <InputText
-                                id="email"
-                                type="email"
-                                placeholder="correo@ejemplo.com"
-                                className="w-full md:w-30rem mb-5"
-                                style={{ padding: '1rem' }}
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                            />
+                            <InputText id="email" type="email" placeholder="correo@ejemplo.com" className="w-full md:w-30rem mb-5" style={{ padding: '1rem' }} value={email} onChange={(e) => setEmail(e.target.value)} />
 
                             <label htmlFor="password" className="block text-900 font-medium text-xl mb-2">
                                 Contraseña
@@ -75,8 +71,8 @@ const LoginPage = () => {
                                 placeholder="Contraseña"
                                 toggleMask
                                 feedback={false}
-                                className="w-full mb-5"
-                                inputClassName="w-full p-3 md:w-30rem"
+                                className="w-full md:w-30rem mb-5"
+                                inputClassName="w-full p-3"
                                 onKeyDown={(e) => e.key === 'Enter' && onSignIn()}
                             />
 

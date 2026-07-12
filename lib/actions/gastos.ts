@@ -47,7 +47,7 @@ export async function updateGasto(id: number, input: unknown): Promise<ActionRes
 export async function deleteGasto(id: number): Promise<ActionResult> {
     await requireUser();
     const supabase = createClient();
-    const { error } = await supabase.from('gastos').delete().eq('id', id);
+    const { error } = await supabase.from('gastos').update({ deleted_at: new Date().toISOString() }).eq('id', id);
     if (error) return { ok: false, error: error.message };
 
     revalidatePath('/gastos');

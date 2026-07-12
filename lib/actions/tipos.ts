@@ -41,14 +41,11 @@ export async function deleteTipoGasto(id: number): Promise<ActionResult> {
     await requireAdmin();
     const supabase = createClient();
 
-    const { count } = await supabase.from('gastos').select('id', { count: 'exact', head: true }).eq('tipo_gasto_id', id);
-    if ((count ?? 0) > 0) {
-        return { ok: false, error: 'No se puede eliminar: hay gastos que usan este tipo. Puedes desactivarlo en su lugar.' };
-    }
-
-    const { error } = await supabase.from('tipos_gasto').delete().eq('id', id);
+    // Soft-delete: se oculta del catálogo. Los gastos históricos conservan su tipo.
+    const { error } = await supabase.from('tipos_gasto').update({ deleted_at: new Date().toISOString() }).eq('id', id);
     if (error) return { ok: false, error: error.message };
 
     revalidatePath('/tipos-gasto');
+    revalidatePath('/gastos');
     return { ok: true };
 }

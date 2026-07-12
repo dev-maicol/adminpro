@@ -217,7 +217,7 @@ export default function GastosClient({ rows, cajaOptions, tipoOptions }: { rows:
                     </div>
                     <div className="field col-12 md:col-6">
                         <label className="font-medium">Monto</label>
-                        <InputNumber value={form.monto} onValueChange={(e) => setForm({ ...form, monto: e.value ?? null })} mode="currency" currency="USD" locale="es" className={submitted && (form.monto == null || form.monto < 0) ? 'p-invalid w-full' : 'w-full'} />
+                        <InputNumber value={form.monto} onValueChange={(e) => setForm({ ...form, monto: e.value ?? null })} mode="currency" currency="BOB" locale="es-BO" className={submitted && (form.monto == null || form.monto < 0) ? 'p-invalid w-full' : 'w-full'} />
                         {submitted && (form.monto == null || form.monto < 0) && <small className="p-error">Monto válido requerido.</small>}
                     </div>
                     <div className="field col-12">

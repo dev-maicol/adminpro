@@ -1,11 +1,13 @@
-// Utilidades de formato (moneda y fecha). Locale por defecto: es.
+// Utilidades de formato (moneda y fecha).
 
-const CURRENCY = 'USD';
+// Moneda: bolivianos (Bs). Cambiar aquí si se necesita otra moneda.
+export const CURRENCY = 'BOB';
+export const CURRENCY_LOCALE = 'es-BO';
 const LOCALE = 'es';
 
 export function formatMoney(value: number | null | undefined): string {
     const n = typeof value === 'number' ? value : 0;
-    return new Intl.NumberFormat(LOCALE, { style: 'currency', currency: CURRENCY }).format(n);
+    return new Intl.NumberFormat(CURRENCY_LOCALE, { style: 'currency', currency: CURRENCY }).format(n);
 }
 
 export function formatDate(value: string | Date | null | undefined): string {

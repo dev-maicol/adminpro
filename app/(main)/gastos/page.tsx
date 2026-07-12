@@ -7,9 +7,9 @@ export default async function GastosPage() {
     const supabase = createClient();
 
     const [{ data: gastos }, { data: cajas }, { data: tipos }] = await Promise.all([
-        supabase.from('gastos').select('id, caja_id, tipo_gasto_id, fecha, monto, descripcion, comentario, cajas(nombre), tipos_gasto(nombre)').order('fecha', { ascending: false }),
-        supabase.from('cajas').select('id, nombre').order('nombre'),
-        supabase.from('tipos_gasto').select('id, nombre').eq('is_active', true).order('nombre')
+        supabase.from('gastos').select('id, caja_id, tipo_gasto_id, fecha, monto, descripcion, comentario, cajas(nombre), tipos_gasto(nombre)').is('deleted_at', null).order('fecha', { ascending: false }),
+        supabase.from('cajas').select('id, nombre').is('deleted_at', null).order('nombre'),
+        supabase.from('tipos_gasto').select('id, nombre').eq('is_active', true).is('deleted_at', null).order('nombre')
     ]);
 
     const rows: GastoRow[] = (gastos ?? []).map((g: any) => ({

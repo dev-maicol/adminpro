@@ -49,20 +49,16 @@ export async function updateCaja(id: number, input: unknown): Promise<ActionResu
 export async function deleteCaja(id: number): Promise<ActionResult> {
     await requireUser();
     const supabase = createClient();
+    const now = new Date().toISOString();
 
-    // Regla de negocio: no borrar una caja con movimientos.
-    const [{ count: nIngresos }, { count: nGastos }] = await Promise.all([
-        supabase.from('ingresos').select('id', { count: 'exact', head: true }).eq('caja_id', id),
-        supabase.from('gastos').select('id', { count: 'exact', head: true }).eq('caja_id', id)
-    ]);
-    if ((nIngresos ?? 0) > 0 || (nGastos ?? 0) > 0) {
-        return { ok: false, error: 'No se puede eliminar una caja con ingresos o gastos. Elimina primero sus movimientos.' };
-    }
-
-    const { error } = await supabase.from('cajas').delete().eq('id', id);
+    // Soft-delete: marca la caja y, en cascada, sus ingresos y gastos.
+    const { error } = await supabase.from('cajas').update({ deleted_at: now }).eq('id', id);
     if (error) return { ok: false, error: error.message };
+    await supabase.from('ingresos').update({ deleted_at: now }).eq('caja_id', id).is('deleted_at', null);
+    await supabase.from('gastos').update({ deleted_at: now }).eq('caja_id', id).is('deleted_at', null);
 
     revalidatePath('/cajas');
+    revalidatePath('/gastos');
     revalidatePath('/');
     return { ok: true };
 }
@@ -85,7 +81,7 @@ export async function createIngreso(input: unknown): Promise<ActionResult> {
 export async function deleteIngreso(id: number, cajaId: number): Promise<ActionResult> {
     await requireUser();
     const supabase = createClient();
-    const { error } = await supabase.from('ingresos').delete().eq('id', id);
+    const { error } = await supabase.from('ingresos').update({ deleted_at: new Date().toISOString() }).eq('id', id);
     if (error) return { ok: false, error: error.message };
 
     revalidatePath(`/cajas/${cajaId}`);

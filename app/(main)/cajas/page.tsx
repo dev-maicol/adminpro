@@ -7,7 +7,7 @@ export default async function CajasPage() {
     const supabase = createClient();
 
     const [{ data: cajas }, { data: saldos }] = await Promise.all([
-        supabase.from('cajas').select('id, nombre, descripcion').order('nombre'),
+        supabase.from('cajas').select('id, nombre, descripcion').is('deleted_at', null).order('nombre'),
         supabase.from('caja_saldos').select('caja_id, total_ingresos, total_gastos, saldo')
     ]);
 

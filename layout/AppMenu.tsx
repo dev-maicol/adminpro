@@ -17,17 +17,21 @@ const AppMenu = () => {
             label: 'Finanzas',
             items: [
                 { label: 'Cajas', icon: 'pi pi-fw pi-wallet', to: '/cajas' },
-                { label: 'Gastos', icon: 'pi pi-fw pi-shopping-cart', to: '/gastos' }
+                { label: 'Gastos', icon: 'pi pi-fw pi-shopping-cart', to: '/gastos' },
+                { label: 'Reportes', icon: 'pi pi-fw pi-file-pdf', to: '/reportes' }
             ]
         },
-        {
-            label: 'Administración',
-            items: [
-                ...(isAdmin ? [{ label: 'Tipos de gasto', icon: 'pi pi-fw pi-tags', to: '/tipos-gasto' }] : []),
-                ...(isAdmin ? [{ label: 'Usuarios', icon: 'pi pi-fw pi-users', to: '/usuarios' }] : []),
-                { label: 'Mi perfil', icon: 'pi pi-fw pi-user', to: '/perfil' }
-            ]
-        }
+        ...(isAdmin
+            ? [
+                  {
+                      label: 'Administración',
+                      items: [
+                          { label: 'Tipos de gasto', icon: 'pi pi-fw pi-tags', to: '/tipos-gasto' },
+                          { label: 'Usuarios', icon: 'pi pi-fw pi-users', to: '/usuarios' }
+                      ]
+                  }
+              ]
+            : [])
     ];
 
     return (

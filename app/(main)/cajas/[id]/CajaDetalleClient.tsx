@@ -165,7 +165,7 @@ export default function CajaDetalleClient({
                 </div>
                 <div className="field mt-3">
                     <label className="font-medium">Monto</label>
-                    <InputNumber value={monto} onValueChange={(e) => setMonto(e.value ?? null)} mode="currency" currency="USD" locale="es" className={submitted && (monto == null || monto < 0) ? 'p-invalid w-full' : 'w-full'} />
+                    <InputNumber value={monto} onValueChange={(e) => setMonto(e.value ?? null)} mode="currency" currency="BOB" locale="es-BO" className={submitted && (monto == null || monto < 0) ? 'p-invalid w-full' : 'w-full'} />
                     {submitted && (monto == null || monto < 0) && <small className="p-error">Ingresa un monto válido.</small>}
                 </div>
                 <div className="field mt-3">
