@@ -1,6 +1,6 @@
 # Handoff / Continuidad — Admin Pro
 
-Documento para retomar el proyecto desde cero en otra sesión. Última actualización: 2026-07-13.
+Documento para retomar el proyecto desde cero en otra sesión. Última actualización: 2026-12-11.
 
 ## 1. Qué es
 
@@ -14,7 +14,7 @@ Sistema web de **control de gastos personales**, multiusuario con aislamiento po
 ## 2. Stack y despliegue
 
 - **Next.js 13.4.8** (App Router) + plantilla **Sakai React** (PrimeReact v10, PrimeFlex, TS).
-- **Supabase** (Postgres, Auth email/password, RLS). Proyecto: `sxykuxwctjhqypvvijtb`.
+- **Supabase** (Postgres, Auth email/password, RLS). Proyecto: `sxykuxwctjhqypvvijtb`. Plan gratuito: se **pausa tras ~7 días sin actividad** (pasó en dic-2026; se restauró desde el dashboard con "Restore project", sin pérdida de datos). Para evitarlo hay un **keep-alive**: `app/api/keepalive/route.ts` (consulta liviana con la clave anon) llamado a diario por el **cron de Vercel** (`vercel.json`, 12:00 UTC). Ruta pública en `PUBLIC_PATHS`; si existe `CRON_SECRET` exige `Authorization: Bearer <CRON_SECRET>` (Vercel lo envía solo). Verificar en Vercel → Settings → Cron Jobs.
 - **Vercel** (deploy conectado a GitHub: **push a `main` → redeploy** automático).
 - Repo GitHub: **dev-maicol/adminpro** (rama `main`).
 - PDF: **jspdf** + **jspdf-autotable** (generación en el cliente).
@@ -26,7 +26,9 @@ NEXT_PUBLIC_SUPABASE_URL=...
 NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 SUPABASE_SERVICE_ROLE_KEY=...        # SECRETA, solo servidor (panel de usuarios)
 NEXT_PUBLIC_SITE_URL=https://tu-dominio   # opcional pero recomendado (imagen OG estable)
+CRON_SECRET=...                      # opcional, solo en Vercel: protege /api/keepalive
 ```
+Las claves se obtienen en Supabase → Project Settings → API Keys → pestaña **"Legacy API keys"** (anon / service_role). No usar aún las nuevas `sb_publishable_`/`sb_secret_` (las versiones de `@supabase/*` instaladas son anteriores). **Ojo**: van en `.env.local`; un `.env` a secas **no** está en `.gitignore`.
 `.env.local` está en `.gitignore` (no se versiona). En Vercel las env vars requieren **Redeploy** para aplicar.
 
 ## 4. Base de datos
@@ -66,6 +68,7 @@ app/
   providers.tsx                   client: PrimeReact + LayoutProvider
   icon.svg                        favicon (billetera índigo)
   opengraph-image.tsx             imagen social 1200x630 (edge, ImageResponse)
+  api/keepalive/route.ts          keep-alive de Supabase (cron diario de Vercel)
   twitter-image.tsx               re-export de la anterior
   (full-page)/
     layout.tsx                    sin sidebar
@@ -87,6 +90,7 @@ lib/
   actions/ (cajas, gastos, tipos, usuarios, profile, password)
   auth.ts, format.ts, constants.ts
 middleware.ts                     sesión + protección de rutas
+vercel.json                       cron diario -> /api/keepalive
 supabase/migrations/              0001, 0002, 0003
 types/database.ts, types/ (Sakai)
 ```

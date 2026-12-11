@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 // Rutas públicas (no requieren sesión). Incluye las imágenes sociales para que
 // los scrapers de redes puedan leerlas sin login.
-const PUBLIC_PATHS = ['/auth/login', '/auth/error', '/auth/access', '/opengraph-image', '/twitter-image'];
+const PUBLIC_PATHS = ['/auth/login', '/auth/error', '/auth/access', '/opengraph-image', '/twitter-image', '/api/keepalive'];
 
 function isPublic(pathname: string) {
     return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/'));
