@@ -7,7 +7,7 @@ import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { formatMoney, formatDate, toISODate } from '@/lib/format';
+import { formatMoney, formatDate, formatNumber, toISODate } from '@/lib/format';
 
 export interface Option {
     label: string;
@@ -80,7 +80,8 @@ export default function ReportesClient({ rows, cajaOptions, tipoOptions, usuario
         doc.text('Reporte de gastos', pageWidth / 2, 14.8, { align: 'center' });
 
         // Metadatos en una tabla compacta de 2 filas con bordes punteados (3 pares por fila)
-        const generado = new Date().toLocaleString('es-BO');
+        const ahora = new Date();
+        const generado = `${formatDate(ahora)} ${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
         const f = filtrosValores();
         const labelStyle = { fontStyle: 'bold' as const, fillColor: [245, 246, 250] as [number, number, number], textColor: 60, cellWidth: 20 as const };
         doc.setLineDashPattern([0.7, 0.5], 0); // bordes punteados para la tabla de metadatos
@@ -131,7 +132,7 @@ export default function ReportesClient({ rows, cajaOptions, tipoOptions, usuario
             .map(([tipo, v]) => ({ tipo, monto: v.monto, count: v.count }))
             .sort((a, b) => b.monto - a.monto);
         const maxMonto = subtotales.length ? subtotales[0].monto : 0;
-        const pct = (m: number) => (total > 0 ? `${((m / total) * 100).toLocaleString('es-BO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%` : '—');
+        const pct = (m: number) => (total > 0 ? `${formatNumber((m / total) * 100, 1)}%` : '—');
 
         autoTable(doc, {
             startY: (doc as any).lastAutoTable.finalY + 8,

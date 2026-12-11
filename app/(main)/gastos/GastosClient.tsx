@@ -7,12 +7,12 @@ import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
-import { InputNumber } from 'primereact/inputnumber';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Calendar } from 'primereact/calendar';
 import { Toast } from 'primereact/toast';
 import { formatMoney, formatDate, toISODate } from '@/lib/format';
 import { confirmAction } from '../_components/confirm';
+import MoneyInput from '../_components/MoneyInput';
 import { createGasto, updateGasto, deleteGasto } from '@/lib/actions/gastos';
 
 export interface Option {
@@ -217,7 +217,7 @@ export default function GastosClient({ rows, cajaOptions, tipoOptions }: { rows:
                     </div>
                     <div className="field col-12 md:col-6">
                         <label className="font-medium">Monto</label>
-                        <InputNumber value={form.monto} onValueChange={(e) => setForm({ ...form, monto: e.value ?? null })} mode="currency" currency="BOB" locale="es-BO" className={submitted && (form.monto == null || form.monto < 0) ? 'p-invalid w-full' : 'w-full'} />
+                        <MoneyInput value={form.monto} onValueChange={(v) => setForm({ ...form, monto: v })} className={submitted && (form.monto == null || form.monto < 0) ? 'p-invalid w-full' : 'w-full'} />
                         {submitted && (form.monto == null || form.monto < 0) && <small className="p-error">Monto válido requerido.</small>}
                     </div>
                     <div className="field col-12">

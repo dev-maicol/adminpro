@@ -5,12 +5,12 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputNumber } from 'primereact/inputnumber';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Calendar } from 'primereact/calendar';
 import { Toast } from 'primereact/toast';
 import { formatMoney, formatDate, toISODate } from '@/lib/format';
 import { confirmAction } from '../../_components/confirm';
+import MoneyInput from '../../_components/MoneyInput';
 import { createIngreso, deleteIngreso } from '@/lib/actions/cajas';
 
 interface CajaInfo {
@@ -165,7 +165,7 @@ export default function CajaDetalleClient({
                 </div>
                 <div className="field mt-3">
                     <label className="font-medium">Monto</label>
-                    <InputNumber value={monto} onValueChange={(e) => setMonto(e.value ?? null)} mode="currency" currency="BOB" locale="es-BO" className={submitted && (monto == null || monto < 0) ? 'p-invalid w-full' : 'w-full'} />
+                    <MoneyInput value={monto} onValueChange={setMonto} className={submitted && (monto == null || monto < 0) ? 'p-invalid w-full' : 'w-full'} />
                     {submitted && (monto == null || monto < 0) && <small className="p-error">Ingresa un monto válido.</small>}
                 </div>
                 <div className="field mt-3">
